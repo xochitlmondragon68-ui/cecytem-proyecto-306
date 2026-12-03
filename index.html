@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes CECYTEM 1 Metepec</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 15px;
+      background: #eef7f4;
+      color: #263238;
+    }
+
+    header {
+      background: #1f8a70;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    section {
+      background: white;
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      color: #1f8a70;
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      border: 1px solid #b8d8cf;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    button {
+      background: #1f8a70;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #146550;
+    }
+
+    .reporte {
+      background: #f4fbf9;
+      border-left: 5px solid #f4a259;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+    }
+
+    .reporte.resuelto {
+      border-left-color: #2fa37a;
+      opacity: 0.75;
+    }
+
+    .reporte button {
+      width: auto;
+      padding: 5px 10px;
+      margin-top: 8px;
+    }
+
+    .urgente {
+      color: #d6455d;
+      font-weight: bold;
+    }
+
+    .barra {
+      background: #d8ece6;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .barra div {
+      background: #1f8a70;
+      height: 100%;
+      width: 0;
+      transition: width 0.4s;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      color: #546e7a;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Reportes De Instalaciones Del CECYTEM</h1>
+    <p>Aquí podrás reportar problemas de CECYTEM 1 Metepec</p>
+  </header>
+
+  <section>
+    <h2>El problema</h2>
+    <p>En la escuela hay cosas descompuestas durante semanas: baños sin agua, bancas rotas, focos fundidos o ventiladores que no sirven. Los reportes de palabra se pierden y nadie sabe cuáles ya se atendieron.</p>
+    <h2>La solución</h2>
+    <p>Un lugar único para registrar fallas con lugar, categoría y urgencia, evitar reportes repetidos y ver el avance de atención.</p>
+  </section>
+
+  <section>
+    <h2>Haz un reporte</h2>
+
+    <label for="categoria">Categoría</label>
+    <select id="categoria">
+      <option value="Baños">Baños</option>
+      <option value="Mobiliario">Mobiliario</option>
+      <option value="Electricidad">Electricidad</option>
+      <option value="Ventilación">Ventilación de las aulas</option>
+      <option value="Condiciones de la escuela">Condiciones de la escuela</option>
+      <option value="Limpieza">Limpieza e higiene de los salones</option>
+    </select>
+
+    <label for="lugar">¿Dónde está? </label>
+    <input type="text" id="lugar">
+
+    <label for="descripcion">Describe el problema</label>
+    <textarea id="descripcion" rows="3"></textarea>
+
+    <label for="urgencia">Nivel de urgencia</label>
+    <select id="urgencia">
+      <option value="Normal">Urgencia normal</option>
+      <option value="Urgente">Urgente (riesgo para alguien)</option>
+    </select>
+
+    <button onclick="enviarReporte()">Enviar reporte</button>
+    <p id="mensaje"></p>
+  </section>
+
+  <section>
+    <h2>Reportes de la escuela</h2>
+
+    <label for="filtro">Filtrar reportes</label>
+    <select id="filtro" onchange="mostrarReportes()">
+      <option value="Todos">Mostrar todos</option>
+      <option value="Pendientes">Solo pendientes</option>
+      <option value="Resueltos">Solo resueltos</option>
+      <option value="Urgentes">Solo urgentes</option>
+    </select>
+
+    <div id="listaReportes"></div>
+
+    <h2>Reportes obtenidos</h2>
+    <p id="estadisticas"></p>
+    <div class="barra"><div id="barraAvance"></div></div>
+  </section>
+
+ 
+  <script>
+    let reportes = JSON.parse(localStorage.getItem("reportesCECYTEM")) || [];
+
+    function enviarReporte() {
+      const categoria = document.getElementById("categoria").value;
+      const lugar = document.getElementById("lugar").value.trim();
+      const descripcion = document.getElementById("descripcion").value.trim();
+      const urgencia = document.getElementById("urgencia").value;
+      const mensaje = document.getElementById("mensaje");
+
+      if (lugar === "" || descripcion.length < 10) {
+        mensaje.style.color = "red";
+        mensaje.textContent = "Escribe el lugar y una descripción de al menos 10 caracteres.";
+        return;
+      }
+
+      const repetido = reportes.some(r =>
+        r.categoria === categoria &&
+        r.lugar.toLowerCase() === lugar.toLowerCase() &&
+        !r.resuelto
+      );
+
+      if (repetido) {
+        mensaje.style.color = "red";
+        mensaje.textContent = "Ese problema ya está reportado y pendiente en ese lugar.";
+        return;
+      }
+
+      reportes.push({ categoria, lugar, descripcion, urgencia, resuelto: false });
+      localStorage.setItem("reportesCECYTEM", JSON.stringify(reportes));
+
+      document.getElementById("lugar").value = "";
+      document.getElementById("descripcion").value = "";
+      mensaje.style.color = "green";
+      mensaje.textContent = "¡Reporte enviado!";
+
+      mostrarReportes();
+      actualizarEstadisticas();
+    }
+
+    function mostrarReportes() {
+      const filtro = document.getElementById("filtro").value;
+      const lista = document.getElementById("listaReportes");
+      let html = "";
+
+      reportes.forEach((r, i) => {
+        const coincide =
+          filtro === "Todos" ||
+          (filtro === "Pendientes" && !r.resuelto) ||
+          (filtro === "Resueltos" && r.resuelto) ||
+          (filtro === "Urgentes" && r.urgencia === "Urgente" && !r.resuelto);
+
+        if (coincide) {
+          html += `
+            <div class="reporte ${r.resuelto ? "resuelto" : ""}">
+              <strong>${r.categoria}</strong> · ${r.lugar}
+              ${r.urgencia === "Urgente" ? '<span class="urgente"> · URGENTE</span>' : ""}<br>
+              ${r.descripcion}<br>
+              ${r.resuelto
+                ? "Resuelto"
+                : `<button onclick="marcarResuelto(${i})">Marcar como resuelto</button>`}
+            </div>
+          `;
+        }
+      });
+
+      lista.innerHTML = html || "<p>No hay reportes con este filtro.</p>";
+    }
+
+    function marcarResuelto(indice) {
+      reportes[indice].resuelto = true;
+      localStorage.setItem("reportesCECYTEM", JSON.stringify(reportes));
+      mostrarReportes();
+      actualizarEstadisticas();
+    }
+
+    function actualizarEstadisticas() {
+      const total = reportes.length;
+      const resueltos = reportes.filter(r => r.resuelto).length;
+      const urgentes = reportes.filter(r => r.urgencia === "Urgente" && !r.resuelto).length;
+      const porcentaje = total === 0 ? 0 : Math.round((resueltos / total) * 100);
+
+      document.getElementById("estadisticas").innerHTML =
+        `Total: <strong>${total}</strong> · Resueltos: <strong>${resueltos}</strong> · ` +
+        `Pendientes: <strong>${total - resueltos}</strong> · Urgentes pendientes: <strong>${urgentes}</strong><br>` +
+        `Avance: <strong>${porcentaje}%</strong>`;
+
+      document.getElementById("barraAvance").style.width = porcentaje + "%";
+    }
+
+    mostrarReportes();
+    actualizarEstadisticas();
+  </script>
+</body>
+</html>
